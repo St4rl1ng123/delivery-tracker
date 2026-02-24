@@ -53,11 +53,11 @@ func TestAddGetDelete(t *testing.T) {
 	gotParcel, err := store.Get(id)
 	require.NoError(t, err)
 
-	// сравниваем
-	require.Equal(t, parcel.Client, gotParcel.Client)
-	require.Equal(t, parcel.Status, gotParcel.Status)
-	require.Equal(t, parcel.Address, gotParcel.Address)
-	require.Equal(t, parcel.CreatedAt, gotParcel.CreatedAt)
+	// сравниваем одной строкой assert вместо require
+	assert.Equal(t, parcel, gotParcel)
+	//require.Equal(t, parcel.Status, gotParcel.Status)
+	//require.Equal(t, parcel.Address, gotParcel.Address)
+	//require.Equal(t, parcel.CreatedAt, gotParcel.CreatedAt)
 
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
@@ -97,8 +97,8 @@ func TestSetAddress(t *testing.T) {
 	// check
 	// получите добавленную посылку и убедитесь, что адрес обновился
 	updatedParcel, err := store.Get(parcel.Number)
-	require.NoError(t, err)
-	require.Equal(t, newAddress, updatedParcel.Address)
+	assert.NoError(t, err)
+	assert.Equal(t, newAddress, updatedParcel.Address)
 }
 
 // TestSetStatus проверяет обновление статуса
@@ -127,8 +127,8 @@ func TestSetStatus(t *testing.T) {
 	// check
 	// получите добавленную посылку и убедитесь, что статус обновился
 	updatedParcel, err := store.Get(parcel.Number)
-	require.NoError(t, err)
-	require.Equal(t, newStatus, updatedParcel.Status)
+	assert.NoError(t, err)
+	assert.Equal(t, newStatus, updatedParcel.Status)
 }
 
 // TestGetByClient проверяет получение посылок по идентификатору клиента
@@ -181,11 +181,9 @@ func TestGetByClient(t *testing.T) {
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
 		got, ok := parcelMap[parcel.Number]
-		require.True(t, ok)
+		assert.True(t, ok)
 
-		require.Equal(t, got.Client, parcel.Client)
-		require.Equal(t, got.Status, parcel.Status)
-		require.Equal(t, got.Address, parcel.Address)
-		require.Equal(t, got.CreatedAt, parcel.CreatedAt)
+		// проверяет сразу все поля
+		assert.Equal(t, got, parcel)
 	}
 }

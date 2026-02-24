@@ -60,10 +60,9 @@ func (s ParcelStore) Get(number int) (Parcel, error) {
 	// здесь из таблицы должна вернуться только одна строка
 
 	query := fmt.Sprintf("SELECT number, client, status, address, created_at FROM parcel WHERE number = %d", number)
-
+	p = Parcel{}
 	row := s.db.QueryRow(query)
 	// заполните объект Parcel данными из таблицы
-	//p := Parcel{}
 	err := row.Scan(&p.Number, &p.Client, &p.Status, &p.Address, &p.CreatedAt)
 	if err != nil {
 		return p, err
@@ -119,55 +118,37 @@ func (s ParcelStore) SetStatus(number int, status string) error {
 func (s ParcelStore) SetAddress(number int, address string) error {
 	// реализуйте обновление адреса в таблице parcel
 	// менять адрес можно только если значение статуса registered
-	var currentStatus string
 
-	// статус посылки
-	statusQuery := fmt.Sprintf("SELECT status FROM parcel WHERE number = %d", number)
-	row := s.db.QueryRow(statusQuery)
-	err := row.Scan(&currentStatus)
+	// статус registered!
+	updateQuery := fmt.Sprintf("UPDATE parcel SET address = '%s' WHERE number = %d AND status = '%s'", address, number, ParcelStatusRegistered)
+	result, err := s.db.Exec(updateQuery)
 	if err != nil {
 		return err
 	}
 
 	// проверка статуса registered
-	if currentStatus != ParcelStatusRegistered {
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
 		return errors.New("Адрес изменить нельзя")
 	}
-
-	// статус registered!
-	updateQuery := fmt.Sprintf("UPDATE parcel SET address = '%s' WHERE number = %d", address, number)
-	_, err = s.db.Exec(updateQuery)
-	if err != nil {
-		return err
-	}
-
 	return nil
 }
 
 func (s ParcelStore) Delete(number int) error {
 	// реализуйте удаление строки из таблицы parcel
 	// удалять строку можно только если значение статуса registered
-	var currentStatus string
 
-	// статус посылки
-	statusQuery := fmt.Sprintf("SELECT status FROM parcel WHERE number = %d", number)
-	row := s.db.QueryRow(statusQuery)
-	err := row.Scan(&currentStatus)
+	// статус подходит = удаляем посылку
+	deleteQuery := fmt.Sprintf("DELETE FROM parcel WHERE number = %d AND status = '%s'", number, ParcelStatusRegistered)
+	result, err := s.db.Exec(deleteQuery)
 	if err != nil {
 		return err
 	}
 
 	// проверка статуса registered
-	if currentStatus != ParcelStatusRegistered {
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
 		return errors.New("Посылку удалить нельзя")
 	}
-
-	// статус подходит = удаляем посылку
-	deleteQuery := fmt.Sprintf("DELETE FROM parcel WHERE number = %d", number)
-	_, err = s.db.Exec(deleteQuery)
-	if err != nil {
-		return err
-	}
-
 	return nil
 }
